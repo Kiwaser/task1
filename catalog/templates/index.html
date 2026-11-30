@@ -18,4 +18,6 @@
     <li><strong>Genres:</strong> {{ num_genres }}</li>
     <li><strong>Books with word “{{ search_word }}” in title:</strong> {{ num_books_with_word }}</li>
   </ul>
+
+  <p>You have visited this page {{ num_visits }}{% if num_visits == 1 %} time{% else %} times{% endif %}.</p>
 {% endblock %}
