@@ -1,9 +1,9 @@
-import uuid  # нужен для уникальных экземпляров книг
+import uuid
 from datetime import date
 
 from django.contrib.auth.models import User
 from django.db import models
-from django.urls import reverse  # для генерации URL по имени маршрута
+from django.urls import reverse
 
 
 class Genre(models.Model):
@@ -43,11 +43,9 @@ class Author(models.Model):
 class Book(models.Model):
     """Модель книги (но не конкретного физического экземпляра)."""
     title = models.CharField(max_length=200)
-    # ForeignKey: у книги один автор, у автора может быть много книг
     author = models.ForeignKey(Author, on_delete=models.SET_NULL, null=True)
     summary = models.TextField(max_length=1000, help_text="Enter a brief description of the book")
     isbn = models.CharField('ISBN', max_length=13, help_text='13 Character <a href="https://www.isbn-international.org/content/what-isbn">ISBN number</a>')
-    # ManyToManyField: у книги может быть много жанров, у жанра много книг
     genre = models.ManyToManyField(Genre, help_text="Select a genre for this book")
     language = models.ForeignKey(Language, on_delete=models.SET_NULL, null=True, blank=True)
 
