@@ -14,9 +14,6 @@ def index(request):
     search_word = 'war'
     num_books_with_word = Book.objects.filter(title__icontains=search_word).count()
 
-    num_visits = request.session.get('num_visits', 0)
-    request.session['num_visits'] = num_visits+1
-
     return render(
         request,
         'index.html',
@@ -28,6 +25,5 @@ def index(request):
             'num_genres': num_genres,
             'search_word': search_word,
             'num_books_with_word': num_books_with_word,
-            'num_visits': num_visits,
         },
     )
