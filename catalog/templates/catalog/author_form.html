@@ -1,11 +1,36 @@
 {% extends "base_generic.html" %}
 
 {% block content %}
-  <form action="" method="post">
-      {% csrf_token %}
-      <table>
-      {{ form.as_table }}
-      </table>
-      <input type="submit" value="Submit" />
+  <h1>Author form</h1>
+
+  <form action="" method="post" novalidate>
+    {% csrf_token %}
+
+    {% if form.non_field_errors %}
+      <div class="alert alert-danger">
+        {{ form.non_field_errors }}
+      </div>
+    {% endif %}
+
+    <table class="table">
+      {% for field in form %}
+        <tr class="{% if field.errors %}has-error{% endif %}">
+          <th style="width: 200px;">{{ field.label_tag }}</th>
+          <td>
+            {{ field }}
+            {% if field.help_text %}
+              <p class="help-block">{{ field.help_text }}</p>
+            {% endif %}
+            {% for error in field.errors %}
+              <p class="text-danger">
+                <strong>{{ field.name }}:</strong> {{ error }}
+              </p>
+            {% endfor %}
+          </td>
+        </tr>
+      {% endfor %}
+    </table>
+
+    <input type="submit" value="Submit" class="btn btn-primary" />
   </form>
 {% endblock %}

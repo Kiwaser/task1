@@ -1,16 +1,36 @@
 {% extends "base_generic.html" %}
+
 {% block content %}
 
     <h1>Renew: {{ bookinst.book.title }}</h1>
     <p>Borrower: {{ bookinst.borrower }}</p>
-    <p{% if bookinst.is_overdue %} class="text-danger"{% endif %}>Due date: {{ bookinst.due_back }}</p>
+    <p{% if bookinst.is_overdue %} class="text-danger"{% endif %}>
+      Due date: {{ bookinst.due_back }}
+    </p>
 
-    <form action="" method="post">
+    <form action="" method="post" novalidate>
         {% csrf_token %}
-        <table>
-        {{ form.as_table }}
+
+        {% if form.non_field_errors %}
+          <div class="alert alert-danger">{{ form.non_field_errors }}</div>
+        {% endif %}
+
+        <table class="table">
+          {% for field in form %}
+            <tr class="{% if field.errors %}has-error{% endif %}">
+              <th style="width: 200px;">{{ field.label_tag }}</th>
+              <td>
+                {{ field }}
+                {% if field.help_text %}<p class="help-block">{{ field.help_text }}</p>{% endif %}
+                {% for error in field.errors %}
+                  <p class="text-danger"><strong>{{ field.name }}:</strong> {{ error }}</p>
+                {% endfor %}
+              </td>
+            </tr>
+          {% endfor %}
         </table>
-        <input type="submit" value="Submit" />
+
+        <input type="submit" value="Submit" class="btn btn-primary" />
     </form>
 
 {% endblock %}

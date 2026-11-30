@@ -2,7 +2,11 @@
 
 {% block content %}
   <h1>Author: {{ author }}</h1>
-  <p>{{ author.date_of_birth|default:"?" }} – {{ author.date_of_death|default:"" }}</p>
+  <p>
+    {{ author.date_of_birth|default:"?" }}
+    –
+    {{ author.date_of_death|default:"" }}
+  </p>
 
   {% if perms.catalog.can_mark_returned %}
   <p>
@@ -15,7 +19,10 @@
     <h4>Books</h4>
     <dl>
     {% for book in author.book_set.all %}
-      <dt><a href="{{ book.get_absolute_url }}">{{ book.title }}</a> ({{ book.bookinstance_set.count }})</dt>
+      <dt>
+        <a href="{{ book.get_absolute_url }}">{{ book.title }}</a>
+        ({{ book.bookinstance_set.count }})
+      </dt>
       <dd>{{ book.summary }}</dd>
     {% empty %}
       <p>This author has no books.</p>
