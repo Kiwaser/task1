@@ -7,6 +7,7 @@ admin.site.register(Language)
 
 
 class BooksInline(admin.TabularInline):
+    """Книги автора на странице автора (задание «Проверьте себя»)."""
     model = Book
     extra = 0
 
