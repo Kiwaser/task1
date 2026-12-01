@@ -1,36 +1,29 @@
 {% extends "base_generic.html" %}
 
 {% block content %}
-  <h1>Book form</h1>
-
-  <form action="" method="post" novalidate>
+  <form action="" method="post" novalidate style="max-width: 600px;">
     {% csrf_token %}
 
     {% if form.non_field_errors %}
-      <div class="alert alert-danger">
-        {{ form.non_field_errors }}
-      </div>
+      <div style="color: red; margin-bottom: 10px;">{{ form.non_field_errors }}</div>
     {% endif %}
 
-    <table class="table">
-      {% for field in form %}
-        <tr class="{% if field.errors %}has-error{% endif %}">
-          <th style="width: 200px;">{{ field.label_tag }}</th>
-          <td>
-            {{ field }}
-            {% if field.help_text %}
-              <p class="help-block">{{ field.help_text }}</p>
-            {% endif %}
-            {% for error in field.errors %}
-              <p class="text-danger">
-                <strong>{{ field.name }}:</strong> {{ error }}
-              </p>
-            {% endfor %}
-          </td>
-        </tr>
-      {% endfor %}
-    </table>
+    {% for field in form %}
+      <div style="margin-bottom: 15px;">
+        <div style="font-weight: bold;">{{ field.label_tag }}</div>
 
-    <input type="submit" value="Submit" class="btn btn-primary" />
+        {% if field.help_text %}
+          <div style="font-size: 0.9em; color: #555; margin-bottom: 5px;">{{ field.help_text }}</div>
+        {% endif %}
+
+        {{ field }}
+
+        {% for error in field.errors %}
+          <div style="color: red;">{{ error }}</div>
+        {% endfor %}
+      </div>
+    {% endfor %}
+
+    <button type="submit" style="padding: 5px 15px;">Submit</button>
   </form>
 {% endblock %}

@@ -5,17 +5,11 @@ from django.core.exceptions import ValidationError
 from django.forms import ModelForm
 from django.utils.translation import gettext_lazy as _
 
-from .models import Author, BookInstance
+from .models import Author, BookInstance, Genre, Language, Book
 
-
-# Форматы, которые принимаются при вводе даты вручную.
-# Порядок важен: первый используется для отображения значения в поле.
 DATE_INPUT_FORMATS = ['%Y-%m-%d', '%d.%m.%Y', '%d/%m/%Y', '%m/%d/%Y']
 
-
 class AuthorForm(ModelForm):
-    """Форма автора с явными виджетами дат и понятными ошибками."""
-
     class Meta:
         model = Author
         fields = ['first_name', 'last_name', 'date_of_birth', 'date_of_death']
@@ -30,7 +24,6 @@ class AuthorForm(ModelForm):
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        # Разрешаем ввод даты в нескольких форматах, включая привычный ДД.ММ.ГГГГ.
         self.fields['date_of_birth'].input_formats = DATE_INPUT_FORMATS
         self.fields['date_of_death'].input_formats = DATE_INPUT_FORMATS
 
@@ -46,9 +39,7 @@ class AuthorForm(ModelForm):
             raise ValidationError(_('Дата смерти не может быть в будущем.'))
         return data
 
-
 class RenewBookForm(forms.Form):
-    """Обычная форма (Form) для продления книги библиотекарем."""
     renewal_date = forms.DateField(
         help_text="Enter a date between now and 4 weeks (default 3).",
         widget=forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d'),
@@ -65,25 +56,29 @@ class RenewBookForm(forms.Form):
 
         return data
 
+class GenreForm(ModelForm):
+    class Meta:
+        model = Genre
+        fields = ['name']
 
-class RenewBookModelForm(ModelForm):
-    """Тот же функционал через ModelForm."""
+class LanguageForm(ModelForm):
+    class Meta:
+        model = Language
+        fields = ['name']
 
-    def clean_due_back(self):
-        data = self.cleaned_data['due_back']
-
-        if data < datetime.date.today():
-            raise ValidationError(_('Invalid date - renewal in past'))
-        if data > datetime.date.today() + datetime.timedelta(weeks=4):
-            raise ValidationError(_('Invalid date - renewal more than 4 weeks ahead'))
-
-        return data
-
+class BookInstanceForm(ModelForm):
     class Meta:
         model = BookInstance
-        fields = ['due_back']
-        labels = {'due_back': _('Renewal date')}
-        help_texts = {'due_back': _('Enter a date between now and 4 weeks (default 3).')}
+        fields = ['book', 'imprint', 'due_back', 'borrower', 'status']
         widgets = {
             'due_back': forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d'),
         }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['due_back'].input_formats = DATE_INPUT_FORMATS
+
+class BookForm(ModelForm):
+    class Meta:
+        model = Book
+        fields = ['title', 'author', 'summary', 'isbn', 'genre', 'language']

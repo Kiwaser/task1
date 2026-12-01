@@ -8,12 +8,10 @@ from django.views import generic
 from django.views.generic.edit import CreateView, UpdateView, DeleteView
 from django.contrib.auth.mixins import LoginRequiredMixin, PermissionRequiredMixin
 
-from .forms import AuthorForm, RenewBookForm
-from .models import Book, Author, BookInstance, Genre
-
+from .forms import AuthorForm, RenewBookForm, GenreForm, LanguageForm, BookInstanceForm, BookForm
+from .models import Book, Author, BookInstance, Genre, Language
 
 def index(request):
-    """Функция отображения для домашней страницы сайта."""
     num_books = Book.objects.all().count()
     num_instances = BookInstance.objects.all().count()
     num_instances_available = BookInstance.objects.filter(status__exact='a').count()
@@ -40,27 +38,33 @@ def index(request):
         },
     )
 
-
 class BookListView(generic.ListView):
     model = Book
     paginate_by = 10
 
-
 class BookDetailView(generic.DetailView):
     model = Book
-
 
 class AuthorListView(generic.ListView):
     model = Author
     paginate_by = 10
 
-
 class AuthorDetailView(generic.DetailView):
     model = Author
 
+class GenreListView(generic.ListView):
+    model = Genre
+    paginate_by = 10
+
+class LanguageListView(generic.ListView):
+    model = Language
+    paginate_by = 10
+
+class BookInstanceListView(generic.ListView):
+    model = BookInstance
+    paginate_by = 10
 
 class LoanedBooksByUserListView(LoginRequiredMixin, generic.ListView):
-    """Книги, взятые текущим пользователем."""
     model = BookInstance
     template_name = 'catalog/bookinstance_list_borrowed_user.html'
     paginate_by = 10
@@ -69,9 +73,7 @@ class LoanedBooksByUserListView(LoginRequiredMixin, generic.ListView):
         return (BookInstance.objects.filter(borrower=self.request.user)
                 .filter(status__exact='o').order_by('due_back'))
 
-
 class LoanedBooksAllListView(PermissionRequiredMixin, generic.ListView):
-    """Все выданные книги — только для библиотекарей."""
     model = BookInstance
     permission_required = 'catalog.can_mark_returned'
     template_name = 'catalog/bookinstance_list_borrowed_all.html'
@@ -80,10 +82,8 @@ class LoanedBooksAllListView(PermissionRequiredMixin, generic.ListView):
     def get_queryset(self):
         return BookInstance.objects.filter(status__exact='o').order_by('due_back')
 
-
 @permission_required('catalog.can_mark_returned')
 def renew_book_librarian(request, pk):
-    """Продление конкретного экземпляра книги библиотекарем."""
     book_inst = get_object_or_404(BookInstance, pk=pk)
 
     if request.method == 'POST':
@@ -103,38 +103,50 @@ def renew_book_librarian(request, pk):
         {'form': form, 'bookinst': book_inst},
     )
 
-
 class AuthorCreate(PermissionRequiredMixin, CreateView):
     model = Author
     form_class = AuthorForm
     permission_required = 'catalog.can_mark_returned'
-
 
 class AuthorUpdate(PermissionRequiredMixin, UpdateView):
     model = Author
     form_class = AuthorForm
     permission_required = 'catalog.can_mark_returned'
 
-
 class AuthorDelete(PermissionRequiredMixin, DeleteView):
     model = Author
     success_url = reverse_lazy('authors')
     permission_required = 'catalog.can_mark_returned'
 
-
 class BookCreate(PermissionRequiredMixin, CreateView):
     model = Book
-    fields = ['title', 'author', 'summary', 'isbn', 'genre', 'language']
+    form_class = BookForm
     permission_required = 'catalog.can_mark_returned'
-
 
 class BookUpdate(PermissionRequiredMixin, UpdateView):
     model = Book
-    fields = ['title', 'author', 'summary', 'isbn', 'genre', 'language']
+    form_class = BookForm
     permission_required = 'catalog.can_mark_returned'
-
 
 class BookDelete(PermissionRequiredMixin, DeleteView):
     model = Book
     success_url = reverse_lazy('books')
     permission_required = 'catalog.can_mark_returned'
+
+class GenreCreate(PermissionRequiredMixin, CreateView):
+    model = Genre
+    form_class = GenreForm
+    permission_required = 'catalog.can_mark_returned'
+    success_url = reverse_lazy('genres')
+
+class LanguageCreate(PermissionRequiredMixin, CreateView):
+    model = Language
+    form_class = LanguageForm
+    permission_required = 'catalog.can_mark_returned'
+    success_url = reverse_lazy('languages')
+
+class BookInstanceCreate(PermissionRequiredMixin, CreateView):
+    model = BookInstance
+    form_class = BookInstanceForm
+    permission_required = 'catalog.can_mark_returned'
+    success_url = reverse_lazy('bookinstances')
