@@ -1,6 +1,3 @@
-"""
-Django settings for locallibrary project.
-"""
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -71,6 +68,10 @@ USE_TZ = True
 
 STATIC_URL = '/static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
+
+STATICFILES_DIRS = [
+    BASE_DIR / 'static',
+]
 
 EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
 

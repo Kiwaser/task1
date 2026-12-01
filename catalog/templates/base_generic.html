@@ -1,25 +1,16 @@
+{% load static %}
 <!doctype html>
 <html lang="en">
   <head>
     {% block title %}<title>Local Library</title>{% endblock %}
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    {% load static %}
-    <link rel="stylesheet" href="{% static 'css/styles.css' %}" />
-    <style>
-      .sidebar-nav { padding: 0; list-style: none; margin-bottom: 20px; }
-      .sidebar-nav li { margin-bottom: 5px; }
-      .sidebar-nav a { color: #0056b3; text-decoration: none; }
-      .sidebar-nav a:hover { text-decoration: underline; }
-      .logout-btn { background: none; border: none; color: #0056b3; padding: 0; cursor: pointer; text-decoration: none; font-size: inherit; font-family: inherit; }
-      .logout-btn:hover { text-decoration: underline; }
-      .sidebar-staff { border-top: 1px solid #ccc; padding-top: 15px; margin-top: 15px; }
-    </style>
+    <link rel="stylesheet" href="{% static 'styles.css' %}" />
   </head>
 
   <body>
-    <div style="display: flex;">
-      <div style="width: 250px; flex-shrink: 0;">
+    <div class="page-layout">
+      <div class="sidebar">
         <ul class="sidebar-nav">
           <li><a href="{% url 'index' %}">Home</a></li>
           <li><a href="{% url 'bookinstances' %}">All book copies</a></li>
@@ -57,12 +48,12 @@
         {% endif %}
       </div>
 
-      <div style="flex-grow: 1; padding-left: 20px;">
+      <div class="main-content">
         {% block content %}{% endblock %}
 
         {% block pagination %}
           {% if is_paginated %}
-            <div class="pagination" style="margin-top: 20px;">
+            <div class="pagination">
               <span class="page-links">
                 {% if page_obj.has_previous %}
                   <a href="{{ request.path }}?page={{ page_obj.previous_page_number }}">previous</a>

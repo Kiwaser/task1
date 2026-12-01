@@ -1,29 +1,29 @@
 {% extends "base_generic.html" %}
 
 {% block content %}
-  <form action="" method="post" novalidate style="max-width: 600px;">
+  <form action="" method="post" novalidate class="form-container">
     {% csrf_token %}
 
     {% if form.non_field_errors %}
-      <div style="color: red; margin-bottom: 10px;">{{ form.non_field_errors }}</div>
+      <div class="form-error">{{ form.non_field_errors }}</div>
     {% endif %}
 
     {% for field in form %}
-      <div style="margin-bottom: 15px;">
-        <div style="font-weight: bold;">{{ field.label_tag }}</div>
+      <div class="form-group">
+        <div class="form-label">{{ field.label_tag }}</div>
 
         {% if field.help_text %}
-          <div style="font-size: 0.9em; color: #555; margin-bottom: 5px;">{{ field.help_text }}</div>
+          <div class="form-help">{{ field.help_text }}</div>
         {% endif %}
 
         {{ field }}
 
         {% for error in field.errors %}
-          <div style="color: red;">{{ error }}</div>
+          <div class="form-error">{{ error }}</div>
         {% endfor %}
       </div>
     {% endfor %}
 
-    <button type="submit" style="padding: 5px 15px;">Submit</button>
+    <button type="submit" class="form-submit-btn">Submit</button>
   </form>
 {% endblock %}
